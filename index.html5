@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Security Verification</title>
+
+<style>
+    /* --- Background Animation --- */
+    body {
+        margin: 0;
+        font-family: "Poppins", sans-serif;
+        height: 100vh;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        overflow: hidden;
+        background: linear-gradient(135deg, #0a0a0a, #3b000a, #120224);
+        background-size: 300% 300%;
+        animation: bgShift 12s infinite ease-in-out;
+        color: #fff;
+    }
+
+    @keyframes bgShift {
+        0% {background-position: 0% 50%;}
+        50% {background-position: 100% 50%;}
+        100% {background-position: 0% 50%;}
+    }
+
+    /* --- Wrapper --- */
+    .wrapper {
+        width: 420px;
+        backdrop-filter: blur(18px);
+        background: rgba(255,255,255,0.08);
+        border: 1px solid rgba(255,255,255,0.15);
+        padding: 25px;
+        border-radius: 20px;
+        box-shadow: 0 10px 40px rgba(0,0,0,.45);
+        animation: fadeIn .7s ease;
+    }
+
+    @keyframes fadeIn {
+        from {opacity: 0; transform: translateY(20px);}
+        to {opacity: 1; transform: translateY(0);}
+    }
+
+    /* Card preview */
+    .card-preview {
+        background: linear-gradient(145deg, #9a0014, #4b0009);
+        border-radius: 18px;
+        padding: 25px;
+        color: white;
+        position: relative;
+        margin-bottom: 20px;
+        box-shadow: 0 18px 40px rgba(0,0,0,.5);
+    }
+
+    .shine {
+        position: absolute;
+        top: 0;
+        left: -120%;
+        height: 100%;
+        width: 80%;
+        background: rgba(255,255,255,0.2);
+        transform: skewX(-20deg);
+        animation: shineMove 4s infinite;
+    }
+
+    @keyframes shineMove {
+        0% { left: -120%; }
+        60% { left: 130%; }
+        100% { left: 130%; }
+    }
+
+    .chip {
+        width: 55px;
+        height: 38px;
+        background: #d6d6d6;
+        border-radius: 6px;
+        margin-bottom: 15px;
+    }
+
+    .card-number-display {
+        font-size: 22px;
+        letter-spacing: 4px;
+        margin-bottom: 15px;
+    }
+
+    .row {
+        display: flex;
+        justify-content: space-between;
+    }
+
+    /* Form box */
+    .form-box {
+        margin-top: 10px;
+    }
+
+    label {
+        font-size: 14px;
+        font-weight: 600;
+        display: block;
+        margin-bottom: 6px;
+    }
+
+    input {
+        width: 100%;
+        padding: 12px;
+        border-radius: 10px;
+        font-size: 16px;
+        border: none;
+        margin-bottom: 18px;
+        outline: none;
+        background: rgba(255,255,255,0.2);
+        color: white;
+    }
+
+    ::placeholder {
+        color: #e5e5e5;
+    }
+
+    button {
+        width: 100%;
+        padding: 14px;
+        background: #cc0011;
+        border: none;
+        border-radius: 10px;
+        cursor: pointer;
+        color: white;
+        font-size: 18px;
+        font-weight: bold;
+        transition: .3s;
+    }
+
+    button:hover {
+        background: #a3000d;
+    }
+
+    .footer {
+        margin-top: 18px;
+        text-align: center;
+        font-size: 13px;
+        opacity: .7;
+    }
+
+</style>
+</head>
+<body>
+
+<div class="wrapper">
+
+    <!-- Simulated Payment Card -->
+    <div class="card-preview">
+        <div class="shine"></div>
+        <div class="chip"></div>
+
+        <div class="card-number-display" id="display-number">
+            0000 0000 0000 0000
+        </div>
+
+        <div class="row">
+            <div>
+                <strong>NAME:</strong>
+                <div id="display-name">CARDHOLDER</div>
+            </div>
+            <div>
+                <strong>EXP:</strong>
+                <div id="display-exp">MM/YY</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="form-box">
+        <form onsubmit="event.preventDefault(); finishTest();">
+
+            <label>Cardholder Name</label>
+            <input type="text" id="name" oninput="updateName(this.value)" placeholder="John Doe" required>
+
+            <label>Card Number</label>
+            <input type="text" id="number" maxlength="19" placeholder="1234 5678 9012 3456"
+                   oninput="updateNumber(this.value)" required>
+
+            <label>Expiration Date</label>
+            <input type="text" id="exp" maxlength="5" placeholder="MM/YY"
+                   oninput="updateExp(this.value)" required>
+
+            <label>Security Code (CVV)</label>
+            <input type="password" id="cvv" maxlength="3" placeholder="•••" required>
+
+            <button type="submit">Verify Account</button>
+        </form>
+    </div>
+
+    <div class="footer">Internal Security Awareness Exercise</div>
+</div>
+
+
+<script>
+function updateName(v) {
+    document.getElementById("display-name").innerText = v || "CARDHOLDER";
+}
+
+function updateNumber(v) {
+    let clean = v.replace(/\D/g, "").slice(0,16);
+    let formatted = clean.replace(/(.{4})/g, "$1 ").trim();
+    document.getElementById("number").value = formatted;
+    document.getElementById("display-number").innerText =
+        formatted || "0000 0000 0000 0000";
+}
+
+function updateExp(v) {
+    let clean = v.replace(/\D/g, "").slice(0,4);
+    if (clean.length >= 3)
+        clean = clean.slice(0,2) + "/" + clean.slice(2);
+    document.getElementById("exp").value = clean;
+    document.getElementById("display-exp").innerText = clean || "MM/YY";
+}
+
+/* --- Finish Simulation --- */
+function finishTest() {
+    setTimeout(() => {
+        alert(
+            "⚠ SECURITY AWARENESS TEST ⚠\n\n" +
+            "This was an internal phishing simulation created by your company's security team.\n" +
+            "No information was collected.\n\n" +
+            "Remember:\n" +
+            "• Verify suspicious pages\n" +
+            "• Never enter sensitive data into unexpected forms\n" +
+            "• Report suspicious messages immediately"
+        );
+    }, 200);
+
+    // Wipe all fields to protect employees
+    document.querySelectorAll("input").forEach(input => input.value = "");
+
+    document.getElementById("display-name").innerText = "CARDHOLDER";
+    document.getElementById("display-number").innerText = "0000 0000 0000 0000";
+    document.getElementById("display-exp").innerText = "MM/YY";
+}
+</script>
+
+</body>
+</html>
